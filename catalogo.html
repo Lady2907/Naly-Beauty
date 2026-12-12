@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Naly Beauty — Catálogo Online</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var t = localStorage.getItem("mc_th");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2335192B'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23F3DDB0' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBF6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171016" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Explora el catálogo de Naly Beauty: perfumes, cremas, maquillaje, joyería y regalos. Filtra por categoría, ofertas, esencia o tono y haz tu pedido online o por WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:title" content="Naly Beauty — Catálogo Online">
+  <meta property="og:description" content="Perfumes, cremas, maquillaje y más. Arma tu carrito y pídelo aquí o por WhatsApp.">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="catalogo.css">
+</head>
+<body class="cat-body">
+  <a class="skip-link" href="#cat-main">Saltar al catálogo</a>
+
+  <!-- Barra superior de anuncio -->
+  <div id="cat-banner" class="cat-announcement">
+    ✨ Catálogo Oficial Naly Beauty · Arma tu carrito y pídelo aquí o por WhatsApp
+  </div>
+
+  <!-- Header fijo estilo retail (Falabella / Ripley) -->
+  <header class="cat-header">
+    <div class="cat-header-inner">
+      <a href="catalogo.html" class="cat-brand" aria-label="Inicio catálogo Naly Beauty">
+        <span class="cat-logo-mark" aria-hidden="true">N</span>
+        <span>
+          <span class="brand">NALY</span>
+          <span class="sub">BEAUTY</span>
+        </span>
+      </a>
+
+      <form id="cat-search-form" class="cat-search-wrap" role="search">
+        <span class="cat-search-ic" aria-hidden="true">🔍</span>
+        <input id="cat-q" type="search" placeholder="Buscar perfumes, marcas, esencias, tonos…" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="cat-suggest" aria-autocomplete="list" aria-label="Buscar productos">
+        <button id="cat-q-clear" class="cat-search-clear hide" type="button" aria-label="Limpiar búsqueda">✕</button>
+        <div id="cat-suggest" class="cat-suggest hide" role="listbox" aria-label="Sugerencias"></div>
+      </form>
+
+      <div class="cat-header-actions">
+        <button id="cat-theme-btn" class="cat-icon-btn" type="button" aria-label="Cambiar tema">🌓</button>
+        <button id="cat-cart-btn" class="cat-cart-trigger" type="button" aria-label="Abrir carrito de compras">
+          <span aria-hidden="true">🛍️</span>
+          <span class="cat-cart-lbl">Carrito</span>
+          <span id="cat-cart-total" class="cat-cart-total"></span>
+          <span id="cat-cart-badge" class="cat-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cinta horizontal de categorías -->
+    <nav class="cat-ribbon-wrap" aria-label="Categorías del catálogo">
+      <div id="cat-ribbon" class="cat-ribbon"></div>
+      <div id="cat-subribbon" class="cat-subribbon hide"></div>
+    </nav>
+  </header>
+
+  <!-- Contenido principal -->
+  <main id="cat-main" class="cat-container" tabindex="-1">
+    <!-- Barra de filtros activos + ordenamiento -->
+    <div class="cat-toolbar">
+      <div class="cat-toolbar-left">
+        <button id="cat-open-filters" class="s cat-mobile-filter-btn" type="button">
+          🎛️ Filtros <span id="cat-filter-count" class="cat-pill-mini hide">0</span>
+        </button>
+        <div id="cat-result-count" class="mu" role="status" aria-live="polite">Cargando catálogo…</div>
+      </div>
+
+      <div class="cat-toolbar-right">
+        <label for="cat-sort" class="mu cat-sort-lbl">Ordenar:</label>
+        <select id="cat-sort" class="cat-sort-select" aria-label="Ordenar productos">
+          <option value="rel">Relevancia</option>
+          <option value="discount">Mayor descuento</option>
+          <option value="stock">Disponibles primero</option>
+          <option value="price_asc">Precio: menor a mayor</option>
+          <option value="price_desc">Precio: mayor a menor</option>
+          <option value="name_asc">Nombre: A - Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Chips de filtros aplicados -->
+    <div id="cat-active-chips" class="cat-active-chips hide"></div>
+
+    <!-- Layout 2 columnas: Sidebar filtros + Grilla de productos -->
+    <div class="cat-layout">
+      <aside id="cat-sidebar" class="cat-sidebar" aria-label="Filtros de productos">
+        <div class="cat-sidebar-head">
+          <b>Filtros</b>
+          <button id="cat-close-filters" class="d f cat-close-drawer" type="button" aria-label="Cerrar filtros">✕</button>
+        </div>
+        <div id="cat-facets" class="cat-facets"></div>
+        <div class="cat-sidebar-foot">
+          <button id="cat-apply-mobile" class="cat-full-btn" type="button">Ver resultados</button>
+        </div>
+      </aside>
+      <div id="cat-sidebar-backdrop" class="cat-backdrop hide"></div>
+
+      <section class="cat-results" aria-label="Listado de productos">
+        <div id="cat-grid" class="cat-grid"></div>
+        <div id="cat-load-more-wrap" class="cat-load-more hide">
+          <button id="cat-load-more" class="outline" type="button">Mostrar más productos</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="cat-footer">
+    <div class="cat-container">
+      <b>NALY BEAUTY</b> · Catálogo Público Online
+      <div class="mu" style="margin-top:4px">Los precios y disponibilidad se actualizan en tiempo real.</div>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a id="cat-wa-float" class="cat-wa-float" href="#" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">
+    <svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true">
+      <path d="M16.04 3C8.86 3 3 8.82 3 16c0 2.3.61 4.54 1.77 6.51L3 29l6.68-1.74A13.02 13.02 0 0 0 16.04 29C23.22 29 29 23.18 29 16S23.22 3 16.04 3zm7.59 18.37c-.32.9-1.88 1.72-2.6 1.83-.66.1-1.5.14-2.42-.15-.56-.18-1.28-.42-2.2-.82-3.87-1.67-6.4-5.58-6.6-5.84-.19-.26-1.58-2.1-1.58-4 0-1.9 1-2.84 1.35-3.22.35-.38.77-.48 1.03-.48.26 0 .51 0 .74.01.24.01.56-.09.88.67.32.77 1.1 2.68 1.19 2.88.1.2.16.43.03.69-.13.26-.19.43-.38.66-.19.23-.4.51-.58.68-.19.19-.39.4-.17.78.23.38 1 1.65 2.15 2.67 1.48 1.32 2.72 1.73 3.1 1.92.39.19.61.16.84-.1.23-.26.97-1.13 1.23-1.52.26-.39.51-.32.87-.19.35.13 2.26 1.07 2.65 1.26.39.19.64.29.74.45.1.16.1.93-.22 1.83z"/>
+    </svg>
+    <span class="cat-wa-float-lbl">¿Dudas? Escríbenos</span>
+  </a>
+
+  <!-- Modal de detalle rápido de producto -->
+  <div id="cat-product-modal" class="modal-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="cat-pm-title"></div>
+
+  <!-- Drawer lateral del Carrito + Checkout -->
+  <div id="cat-cart-backdrop" class="cat-backdrop hide"></div>
+  <aside id="cat-cart-drawer" class="cat-drawer hide" role="dialog" aria-modal="true" aria-label="Carrito de compras"></aside>
+  <script src="variantes.js"></script>
+  <script type="module" src="catalogo.js"></script>
+  <noscript><p style="text-align:center;padding:24px">Activa JavaScript para ver el catálogo.</p></noscript>
+</body>
+</html>

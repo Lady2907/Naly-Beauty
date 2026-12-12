@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Naly Beauty — Catálogo y Gestión</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var t = localStorage.getItem("mc_th");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.style.setProperty("--fs", localStorage.getItem("mc_fs") || 1);
+    } catch (e) {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2335192B'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23F3DDB0' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBF6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171016" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Naly Beauty: catálogo, ventas, pedidos y abonos.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Saltar al contenido principal</a>
+
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal de escritorio"></aside>
+    <div class="main-col">
+      <main id="app" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <nav id="nav" class="bottom-nav" aria-label="Menú principal móvil"></nav>
+
+  <!-- Modal reutilizable para abonos parciales e historial trazable -->
+  <div id="nb-modal" class="modal-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="nb-modal-title"></div>
+
+  <!-- Inputs ocultos de fotos (conservados de app.js) -->
+  <input type="file" id="pf" accept="image/*" class="hide" onchange="pfDone(this)">
+  <input type="file" id="pm" accept="image/*" multiple class="hide" onchange="pmDone(this)">
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="variantes.js"></script>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+  <script src="pedidos.js"></script>
+  <script src="catalogo-admin.js"></script>
+  <script src="borrador.js"></script>
+</body>
+</html>
